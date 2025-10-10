@@ -109,26 +109,47 @@ public class PhysicsEngine {
 
     }
 
-    public double getOverlap(Hitbox hitbox1, Hitbox hitbox2) {
-        double h1_left = hitbox1.getLocation().getX();
-        double h2_left = hitbox2.getLocation().getX();
-        double h1_right = h1_left + hitbox1.getDimensions().getX();
-        double h2_right = h2_left + hitbox2.getDimensions().getX();
-        double xOverlap = Math.max(0.0, Math.min(h1_right, h2_right) - Math.max(h1_left, h2_left));
+    private boolean isContained(Hitbox inner, Hitbox outer) {
+        double innerLeft = inner.getLocation().getX();
+        double innerRight = innerLeft + inner.getDimensions().getX();
+        double innerTop = inner.getLocation().getY();
+        double innerBottom = innerTop + inner.getDimensions().getY();
 
-        double h1_top = hitbox1.getLocation().getY();
-        double h2_top = hitbox2.getLocation().getY();
-        double h1_bottom = h1_top + hitbox1.getDimensions().getY();
-        double h2_bottom = h2_top + hitbox2.getDimensions().getY();
-        double yOverlap = Math.max(0.0, Math.min(h1_bottom, h2_bottom) - Math.max(h1_top, h2_top));
+        double outerLeft = outer.getLocation().getX();
+        double outerRight = outerLeft + outer.getDimensions().getX();
+        double outerTop = outer.getLocation().getY();
+        double outerBottom = outerTop + outer.getDimensions().getY();
 
-        if (xOverlap == 0.0 || yOverlap == 0.0) {
-            return 0.0;
-        }
-
-        return Math.min(xOverlap, yOverlap);
+        return innerLeft >= outerLeft && innerRight <= outerRight &&
+                innerTop >= outerTop && innerBottom <= outerBottom;
     }
 
+    public double getOverlap(Hitbox hitbox1, Hitbox hitbox2) {
+        double x1a = hitbox1.getLocation().getX();
+        double y1a = hitbox1.getLocation().getY();
+        double x1b = x1a + hitbox1.getDimensions().getX();
+        double y1b = y1a + hitbox1.getDimensions().getY();
+
+        // Get the top-left (min) and bottom-right (max) coordinates for hitbox2
+        double x2a = hitbox2.getLocation().getX();
+        double y2a = hitbox2.getLocation().getY();
+        double x2b = x2a + hitbox2.getDimensions().getX();
+        double y2b = y2a + hitbox2.getDimensions().getY();
+
+        // Calculate the two potential x-distances and find the minimum
+        double xDist1 = x1b - x2a;
+        double xDist2 = x2b - x1a;
+        double xOverlap = Math.min(xDist1, xDist2);
+
+        // Calculate the two potential y-distances and find the minimum
+        double yDist1 = y1b - y2a;
+        double yDist2 = y2b - y1a;
+        double yOverlap = Math.min(yDist1, yDist2);
+
+        // The final overlap is the minimum of the x and y overlaps.
+        // Use Math.max with 0.0 to handle cases with no overlap.
+        return Math.max(0.0, Math.min(xOverlap, yOverlap));
+    }
     /**
      * Process all collisions within a level. This means that for each dynamic
      * object, detect which other dynamic or static objects it is colliding with,

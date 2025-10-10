@@ -96,16 +96,6 @@ public class SnakeLevel extends Level {
      * static objects.
      */
     public void spawnFood() {
-        /*cannot
-        spawned anywhere a SnakeBody object from the tail ArrayList is currently occupying
-         spawned at the player's location
-          spawned anywhere a SnakeFood object from the food ArrayList is currently occupying.
-           spawned within the confines of the level.
-
-
-Utilizing lower bound and upper bound from random int
-         */
-        this.staticObjects.add(new SnakeFood(4,2,this));
 
     }
 

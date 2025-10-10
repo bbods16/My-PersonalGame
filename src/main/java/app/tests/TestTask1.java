@@ -1,8 +1,5 @@
 package app.tests;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -17,6 +14,8 @@ import app.gameengine.model.physics.Vector2D;
 import app.games.commonobjects.Wall;
 import app.games.topdownobjects.Demon;
 import javafx.util.Pair;
+
+import static org.junit.Assert.*;
 
 public class TestTask1 {
 
@@ -108,7 +107,7 @@ public class TestTask1 {
         testCases.put(new Pair<Hitbox, Hitbox>(hb4, hb5), 1.0);
         testCases.put(new Pair<Hitbox, Hitbox>(hb5, hb2), 1.0);
         testCases.put(new Pair<Hitbox, Hitbox>(hb3, hb2), 0.5);
-        testCases.put(new Pair<Hitbox, Hitbox>(hb2, hb7), 0.5);
+        testCases.put(new Pair<Hitbox, Hitbox>(hb2, hb7), 1.5);
         testCases.put(new Pair<Hitbox, Hitbox>(hb2, hb8), 2.0);
         testCases.put(new Pair<Hitbox, Hitbox>(hb8, hb5), 1.0);
         testCases.put(new Pair<Hitbox, Hitbox>(hb9, hb2), 1.0);
@@ -453,7 +452,120 @@ public class TestTask1 {
         Player p3_expected = new Player(5.0, 5.0, 1);
         p3_expected.getVelocity().setX(100.0);
         p3_expected.getVelocity().setY(-100.0);
+        Player p4_initial = new Player(0.0, 0.0, 1);
+        p4_initial.getVelocity().setX(-10.0);
+        p4_initial.getVelocity().setY(-5.0);
+        Player p4_expected = new Player(-20.0, -10.0, 1);
+        p4_expected.getVelocity().setX(-10.0);
+        p4_expected.getVelocity().setY(-5.0);
+        engine.updateObject(2.0, p4_initial);
+        TestUtils.comparePlayers(p4_expected, p4_initial);
 
+        // 5. Negative initial location
+        Player p5_initial = new Player(-100.0, -100.0, 1);
+        p5_initial.getVelocity().setX(10.0);
+        p5_initial.getVelocity().setY(10.0);
+        Player p5_expected = new Player(-90.0, -90.0, 1);
+        p5_expected.getVelocity().setX(10.0);
+        p5_expected.getVelocity().setY(10.0);
+        engine.updateObject(1.0, p5_initial);
+        TestUtils.comparePlayers(p5_expected, p5_initial);
+
+        // 6. Non-whole delta time
+        Player p6_initial = new Player(0.0, 0.0, 1);
+        p6_initial.getVelocity().setX(10.0);
+        p6_initial.getVelocity().setY(20.0);
+        Player p6_expected = new Player(5.0, 10.0, 1);
+        p6_expected.getVelocity().setX(10.0);
+        p6_expected.getVelocity().setY(20.0);
+        engine.updateObject(0.5, p6_initial);
+        TestUtils.comparePlayers(p6_expected, p6_initial);
+
+        // 7. Zero delta time
+        Player p7_initial = new Player(10.0, 10.0, 1);
+        p7_initial.getVelocity().setX(1000.0);
+        p7_initial.getVelocity().setY(1000.0);
+        Player p7_expected = new Player(10.0, 10.0, 1);
+        p7_expected.getVelocity().setX(1000.0);
+        p7_expected.getVelocity().setY(1000.0);
+        engine.updateObject(0.0, p7_initial);
+        TestUtils.comparePlayers(p7_expected, p7_initial);
+
+        // 8. Velocity with one component zero
+        Player p8_initial = new Player(5.0, 5.0, 1);
+        p8_initial.getVelocity().setX(0.0);
+        p8_initial.getVelocity().setY(10.0);
+        Player p8_expected = new Player(5.0, 25.0, 1);
+        p8_expected.getVelocity().setX(0.0);
+        p8_expected.getVelocity().setY(10.0);
+        engine.updateObject(2.0, p8_initial);
+        TestUtils.comparePlayers(p8_expected, p8_initial);
+
+        // 9. Large numbers for values
+        Player p9_initial = new Player(10000.0, 20000.0, 1);
+        p9_initial.getVelocity().setX(500.0);
+        p9_initial.getVelocity().setY(-200.0);
+        Player p9_expected = new Player(15000.0, 18000.0, 1);
+        p9_expected.getVelocity().setX(500.0);
+        p9_expected.getVelocity().setY(-200.0);
+        engine.updateObject(10.0, p9_initial);
+        TestUtils.comparePlayers(p9_expected, p9_initial);
+
+        // 10. Small non-whole numbers
+        Player p10_initial = new Player(0.1, 0.1, 1);
+        p10_initial.getVelocity().setX(0.2);
+        p10_initial.getVelocity().setY(0.2);
+        Player p10_expected = new Player(0.2, 0.2, 1);
+        p10_expected.getVelocity().setX(0.2);
+        p10_expected.getVelocity().setY(0.2);
+        engine.updateObject(0.5, p10_initial);
+        TestUtils.comparePlayers(p10_expected, p10_initial);
+
+        // 11. Crossing from negative to positive
+        Player p11_initial = new Player(-5.0, -10.0, 1);
+        p11_initial.getVelocity().setX(5.0);
+        p11_initial.getVelocity().setY(10.0);
+        Player p11_expected = new Player(5.0, 10.0, 1);
+        p11_expected.getVelocity().setX(5.0);
+        p11_expected.getVelocity().setY(10.0);
+        engine.updateObject(2.0, p11_initial);
+        TestUtils.comparePlayers(p11_expected, p11_initial);
+
+        // 12. Both velocity and dt are non-whole
+        Player p12_initial = new Player(1.0, 1.0, 1);
+        p12_initial.getVelocity().setX(1.5);
+        p12_initial.getVelocity().setY(-1.5);
+        Player p12_expected = new Player(1.75, 0.25, 1);
+        p12_expected.getVelocity().setX(1.5);
+        p12_expected.getVelocity().setY(-1.5);
+        engine.updateObject(0.5, p12_initial);
+        TestUtils.comparePlayers(p12_expected, p12_initial);
+        Player p14_initial = new Player(10.0, 10.0, 1);
+        p14_initial.getVelocity().setX(2.0);
+        p14_initial.getVelocity().setY(-3.0);
+        Player p14_expected = new Player(8.0, 13.0, 1);
+        p14_expected.getVelocity().setX(2.0);
+        p14_expected.getVelocity().setY(-3.0);
+        engine.updateObject(-1.0, p14_initial);
+        TestUtils.comparePlayers(p14_expected, p14_initial);
+
+        Player p15_initial = new Player(0.0, 0.0, 1);
+        p15_initial.getVelocity().setX(1e-9);
+        p15_initial.getVelocity().setY(1e-9);
+        Player p15_expected = new Player(1e-9, 1e-9, 1);
+        p15_expected.getVelocity().setX(1e-9);
+        p15_expected.getVelocity().setY(1e-9);
+        engine.updateObject(1.0, p15_initial);
+        TestUtils.comparePlayers(p15_expected, p15_initial);
+
+        Player p16_initial = new Player(0.0, 0.0, 1);
+        p16_initial.getVelocity().setX(100.0);
+        p16_initial.getVelocity().setY(100.0);
+        Player p16_expected = new Player(1e-7, 1e-7, 1);
+        p16_expected.getVelocity().setX(100.0);
+        p16_expected.getVelocity().setY(100.0);
+        engine.updateObject(1e-9, p16_initial);
+        TestUtils.comparePlayers(p16_expected, p16_initial);
         engine.updateObject(0.0, p3_initial);
         comparePlayers(p3_expected, p3_initial);
 
@@ -485,36 +597,77 @@ You DO NOT need to test the collideWithDynamicObject method. Tests are provided 
         @Test
         public void testdetectCollision(){
             PhysicsEngine engine = new PhysicsEngine();
-            Hitbox hb1 = new Hitbox(new Vector2D(0.0, 0.0), new Vector2D(2.0, 2.0));
-            Hitbox hb2 = new Hitbox(new Vector2D(1.0, 1.0), new Vector2D(2.0, 2.0));
+            Hitbox hb1 = new Hitbox(new Vector2D(10.0, 10.0), new Vector2D(5.0, 5.0));
+            Hitbox hb2 = new Hitbox(new Vector2D(11.0, 11.0), new Vector2D(5.0, 5.0));
             assertTrue(engine.detectCollision(hb1, hb2));
+            Hitbox hb3 = new Hitbox(new Vector2D(11.0, 11.0), new Vector2D(1.0, 1.0));
+            assertTrue(engine.detectCollision(hb1, hb3));
 
-            Hitbox hb3 = new Hitbox(new Vector2D(0.0, 0.0), new Vector2D(5.0, 5.0));
-            Hitbox hb4 = new Hitbox(new Vector2D(1.0, 1.0), new Vector2D(1.0, 1.0));
-            assertTrue(engine.detectCollision(hb3, hb4));
+            Hitbox hb4 = new Hitbox(new Vector2D(20.0, 20.0), new Vector2D(1.0, 1.0));
+            assertFalse(engine.detectCollision(hb1, hb4));
+            Hitbox hb5 = new Hitbox(new Vector2D(15.0, 10.0), new Vector2D(2.0, 2.0));
+            assertFalse(engine.detectCollision(hb1, hb5));
+            Hitbox hb6 = new Hitbox(new Vector2D(15.0, 15.0), new Vector2D(1.0, 1.0));
+            assertFalse(engine.detectCollision(hb1, hb6));
 
-            Hitbox hb5 = new Hitbox(new Vector2D(0.0, 0.0), new Vector2D(1.0, 1.0));
-            Hitbox hb6 = new Hitbox(new Vector2D(0.5, 0.5), new Vector2D(1.0, 1.0));
-            assertTrue(engine.detectCollision(hb5, hb6));
-
-            Hitbox hb7 = new Hitbox(new Vector2D(0.0, 0.0), new Vector2D(2.0, 2.0));
-            Hitbox hb8 = new Hitbox(new Vector2D(1.9, 0.0), new Vector2D(2.0, 2.0));
+            Hitbox hb7 = new Hitbox(new Vector2D(5.0, 0.0), new Vector2D(1.0, 10.0));
+            Hitbox hb8 = new Hitbox(new Vector2D(5.5, 0.0), new Vector2D(1.0, 10.0));
             assertTrue(engine.detectCollision(hb7, hb8));
 
-            Hitbox hb9 = new Hitbox(new Vector2D(0.0, 0.0), new Vector2D(2.0, 2.0));
-            Hitbox hb10 = new Hitbox(new Vector2D(0.0, 1.5), new Vector2D(2.0, 2.0));
+            Hitbox hb9 = new Hitbox(new Vector2D(0.0, 5.0), new Vector2D(10.0, 1.0));
+            Hitbox hb10 = new Hitbox(new Vector2D(0.0, 5.5), new Vector2D(10.0, 1.0));
             assertTrue(engine.detectCollision(hb9, hb10));
 
-            Hitbox hb11 = new Hitbox(new Vector2D(0.0, 0.0), new Vector2D(2.0, 2.0));
-            Hitbox hb12 = new Hitbox(new Vector2D(1.5, 1.5), new Vector2D(2.0, 2.0));
+            Hitbox hb11 = new Hitbox(new Vector2D(0.0, 0.0), new Vector2D(5.0, 5.0));
+            Hitbox hb12 = new Hitbox(new Vector2D(4.0, 4.0), new Vector2D(5.0, 5.0));
             assertTrue(engine.detectCollision(hb11, hb12));
 
-            Hitbox hb13 = new Hitbox(new Vector2D(2.0, 0.0), new Vector2D(2.0, 5.0));
-            Hitbox hb14 = new Hitbox(new Vector2D(0.0, 2.0), new Vector2D(6.0, 1.0));
+            Hitbox hb13 = new Hitbox(new Vector2D(0.5, 0.5), new Vector2D(2.5, 2.5));
+            Hitbox hb14 = new Hitbox(new Vector2D(1.5, 1.5), new Vector2D(2.5, 2.5));
             assertTrue(engine.detectCollision(hb13, hb14));
 
-            Hitbox hb15 = new Hitbox(new Vector2D(10.0, 10.0), new Vector2D(3.0, 3.0));
-            Hitbox hb16 = new Hitbox(new Vector2D(10.0, 10.0), new Vector2D(3.0, 3.0));
+            Hitbox hb15 = new Hitbox(new Vector2D(-10.0, -10.0), new Vector2D(5.0, 5.0));
+            Hitbox hb16 = new Hitbox(new Vector2D(-9.0, -9.0), new Vector2D(5.0, 5.0));
             assertTrue(engine.detectCollision(hb15, hb16));
+
+            Hitbox hb17 = new Hitbox(new Vector2D(-50.0, -50.0), new Vector2D(5.0, 5.0));
+            assertFalse(engine.detectCollision(hb15, hb17));
+
+            Hitbox hb18 = new Hitbox(new Vector2D(3.0, 3.0), new Vector2D(2.5, 2.5));
+            assertFalse(engine.detectCollision(hb13, hb18));
+
+            Hitbox hb19 = new Hitbox(new Vector2D(0.0, 6.0), new Vector2D(10.0, 1.0));
+            assertFalse(engine.detectCollision(hb9, hb19));
+
+            Hitbox hb20 = new Hitbox(new Vector2D(0.0, 0.0), new Vector2D(10.0, 10.0));
+            Hitbox hb21 = new Hitbox(new Vector2D(2.0, 2.0), new Vector2D(8.0, 8.0));
+            assertFalse(engine.detectCollision(hb20, hb21));
+
+            Hitbox hb22 = new Hitbox(new Vector2D(0.0, 0.0), new Vector2D(3.0, 3.0));
+            Hitbox hb23 = new Hitbox(new Vector2D(3.0, 0.0), new Vector2D(3.0, 3.0));
+            assertFalse(engine.detectCollision(hb22, hb23));
+
+            Hitbox hb24 = new Hitbox(new Vector2D(5.0, 0.0), new Vector2D(1.0, 10.0));
+            Hitbox hb25 = new Hitbox(new Vector2D(0.0, 5.0), new Vector2D(10.0, 1.0));
+            assertTrue(engine.detectCollision(hb24, hb25));
+
+            Hitbox hb26 = new Hitbox(new Vector2D(0.0, 0.0), new Vector2D(10.0, 10.0));
+            Hitbox hb27 = new Hitbox(new Vector2D(5.0, 5.0), new Vector2D(0.0, 0.0));
+            assertTrue(engine.detectCollision(hb26, hb27));
+
+            Hitbox hb28 = new Hitbox(new Vector2D(0.0, 10.0), new Vector2D(10.0, 0.0));
+            assertFalse(engine.detectCollision(hb26, hb28));
+
+            Hitbox hb29 = new Hitbox(new Vector2D(5.0, 2.0), new Vector2D(0.0, 6.0));
+            assertTrue(engine.detectCollision(hb26, hb29));
+
+            Hitbox hb30 = new Hitbox(new Vector2D(5.0, 5.0), new Vector2D(-5.0, -5.0));
+            Hitbox hb31 = new Hitbox(new Vector2D(6.0, 6.0), new Vector2D(1.0, 1.0));
+            assertFalse(engine.detectCollision(hb30, hb31));
+
+            Hitbox hb32 = new Hitbox(new Vector2D(4.0, 4.0), new Vector2D(1.0, 1.0));
+            assertTrue(engine.detectCollision(hb30, hb32));
         }
-    }
+
+        }
+
