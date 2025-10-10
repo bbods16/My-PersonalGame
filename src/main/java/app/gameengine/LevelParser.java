@@ -1,6 +1,13 @@
 package app.gameengine;
 
+
+import java.io.IOException;
+import java.lang.reflect.Array;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.security.PrivateKey;
 import java.util.ArrayList;
+import java.util.Arrays;
 
 import app.display.common.Background;
 import app.gameengine.model.gameobjects.DynamicGameObject;
@@ -11,12 +18,19 @@ import app.games.commonobjects.Wall;
 import app.games.topdownobjects.Demon;
 import app.games.topdownobjects.TopDownLevel;
 import app.games.topdownobjects.Tower;
+import org.junit.Test;
 
 /**
  * Static class for creating levels from formatted csv files.
  */
 public class LevelParser {
-
+    private static ArrayList<String> readFile(String filename){
+        try{
+            return new ArrayList<String>(Files.readAllLines(Paths.get("data/levels/"+filename)));
+        }catch (IOException e){
+            return null;
+        }
+    }
     /**
      * Parse the csv file at the given location within the levels directory, and
      * return the level which that file represents.
@@ -25,8 +39,42 @@ public class LevelParser {
      * @param path the path within the levels directory to the level
      * @return the parsed level
      */
+
     public static Level parseLevel(Game game, String path) {
-        return new TopDownLevel(game, 20, 20, "BlankLevel");
+
+            ArrayList<String> lines = readFile(path);
+            if(lines== null){
+                return null;
+            }
+                String[] lev = lines.get(0).split(",");
+                Level level = new TopDownLevel(game, Integer.parseInt(lev[2]), Integer.parseInt(lev[3]), lev[1]);
+                String[] playerstart = lines.get(1).split(",");
+                level.setPlayerStartLocation(Double.parseDouble(playerstart[1]),Double.parseDouble(playerstart[2]));
+                ArrayList<String> back = new ArrayList<>(Arrays.asList(lines.get(2).split(",")));
+                level.setBackground(readBackground(back));
+                for(int x = 0; x<lines.size();x++){
+                    ArrayList<String> lst = new ArrayList<>(Arrays.asList(lines.get(x).split(",")));
+                    if(lst.get(0).equals("DynamicGameObject")){
+                        DynamicGameObject nex = readDynamicObject(game,level,lst);
+                        if(nex!=null) {
+                            level.getDynamicObjects().add(nex);
+                        }
+                    }
+                    else if(lst.get(0).equals("StaticGameObject")){
+                        StaticGameObject nex = readStaticObject(game,level,lst);
+                        if(nex!=null) {
+                            level.getStaticObjects().add(nex);
+                        }
+
+                    }
+
+                }
+                return level;
+
+
+
+//
+
     }
 
     /**
@@ -119,4 +167,6 @@ public class LevelParser {
         }
     }
 
+
 }
+

@@ -13,7 +13,7 @@ import app.gameengine.utils.Timer;
  * <p>
  * This level manages logic including timing of player movement, spawning new
  * food, and keeping track of the snake positions.
- * 
+ *
  * @see Level
  * @see Snake
  * @see Food
@@ -32,7 +32,7 @@ public class SnakeLevel extends Level {
     }
 
     public SnakeLevel(Game game, int size, Timer timer, String name, int lengthIncrease, int startingLength,
-            int numFood) {
+                      int numFood) {
         super(game, new PhysicsEngine(), size, size, name);
         this.timer = timer;
         this.lengthIncrease = lengthIncrease;
@@ -44,7 +44,7 @@ public class SnakeLevel extends Level {
 
     /**
      * Returns the list of {@link SnakeFood} objects currently in the level.
-     * 
+     *
      * @return the list of food
      */
     public ArrayList<SnakeFood> getFood() {
@@ -54,7 +54,7 @@ public class SnakeLevel extends Level {
     /**
      * Returns the list of {@link SnakeBody} objects currently in the level. This
      * does not include the head of the snake.
-     * 
+     *
      * @return the list of body segments
      */
     public ArrayList<SnakeBody> getTail() {
@@ -66,6 +66,24 @@ public class SnakeLevel extends Level {
      * is to prevent the snake from leaving the confines of the level.
      */
     public void wallOffBoundary() {
+        //surround the level with SnakeWall objects
+        //each be aligned to a single, whole-numbered tile
+        //Adding SnakeWall to the level can be done by accessing and modifying the ArrayList containing the level's StaticGameObjects
+        int w = this.getWidth();
+        int h = this.getHeight();
+
+        for (int x = 0; x < this.width; x++) {
+            this.staticObjects.add(new SnakeWall(x,0));
+        }
+        for (int x = 0; x < this.width; x++) {
+            this.staticObjects.add(new SnakeWall(x,this.height-1));
+        }
+        for(int y = 1; y < this.height-1;y++){
+            this.staticObjects.add(new SnakeWall(0,y));
+        }
+        for(int y = 1; y < this.height-1;y++){
+            this.staticObjects.add(new SnakeWall(this.width-1,y));
+        }
 
     }
 
@@ -78,6 +96,16 @@ public class SnakeLevel extends Level {
      * static objects.
      */
     public void spawnFood() {
+        /*cannot
+        spawned anywhere a SnakeBody object from the tail ArrayList is currently occupying
+         spawned at the player's location
+          spawned anywhere a SnakeFood object from the food ArrayList is currently occupying.
+           spawned within the confines of the level.
+
+
+Utilizing lower bound and upper bound from random int
+         */
+        this.staticObjects.add(new SnakeFood(4,2,this));
 
     }
 

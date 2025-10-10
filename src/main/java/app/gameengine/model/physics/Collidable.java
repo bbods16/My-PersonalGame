@@ -23,7 +23,7 @@ public interface Collidable {
     /**
      * Access the {@code Hitbox} of this object. This includes the physical
      * location and dimensions of this object.
-     * 
+     *
      * @return the {@code Hitbox}
      */
     Hitbox getHitbox();
@@ -33,7 +33,7 @@ public interface Collidable {
      * generally still subject to collision, but the specifics depend on the physics
      * engine being used and the objects interacting. However, certain properties,
      * like pathfinding or projectiles, may ignore non-solid objects.
-     * 
+     *
      * @return whether the object is solid
      */
     boolean isSolid();
@@ -41,7 +41,7 @@ public interface Collidable {
     /**
      * Defines how this {@code Collidable} responds when colliding with a
      * {@code StaticGameObject}.
-     * 
+     *
      * @param otherObject the object this {@code Collidable} is interacting with
      */
     void collideWithStaticObject(StaticGameObject otherObject);
@@ -49,7 +49,7 @@ public interface Collidable {
     /**
      * Defines how this {@code Collidable} responds when colliding with a
      * {@code DynamicGameObject}.
-     * 
+     *
      * @param otherObject the object this {@code Collidable} is interacting with
      */
     void collideWithDynamicObject(DynamicGameObject otherObject);

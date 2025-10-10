@@ -24,7 +24,7 @@ public class Configuration {
      * The game being played. Must be a valid option within the factory method
      * {@link GameFactory#getGame}.
      */
-    public static final String GAME = "Sample Game";
+    public static final String GAME = "Snake";
 
     /**
      * Multiplier for increasing the size of the window and objects within the game.

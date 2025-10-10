@@ -2,6 +2,7 @@ package app.games.minesweeper;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Vector;
 
 import app.display.common.Background;
 import app.display.common.controller.KeyboardControls;
@@ -11,6 +12,7 @@ import app.gameengine.model.gameobjects.StaticGameObject;
 import app.gameengine.model.physics.PhysicsEngine;
 import app.gameengine.model.physics.Vector2D;
 import app.gameengine.statistics.GameStat;
+import app.gameengine.utils.GameUtils;
 import app.gameengine.utils.Randomizer;
 import app.games.minesweeper.CoverTile.TileState;
 
@@ -82,7 +84,42 @@ public class MinesweeperLevel extends Level {
      * @return a list of adjacent vectors
      */
     public ArrayList<Vector2D> getAdjacentVectors(Vector2D v) {
-        return new ArrayList<>();
+        double x = v.getX();
+        double y = v.getY();
+        Vector2D in = new Vector2D(this.height,this.width);
+        // First check if the input vector is within bounds
+        if (!GameUtils.isInBounds(v,in)){
+            return new ArrayList<>(); // Return empty list if input is out of bounds
+        }
+
+        ArrayList<Vector2D> lst = new ArrayList<>();
+
+        // Create all 8 adjacent positions using 1.0 as the tile size
+        Vector2D l = new Vector2D(x-1.0, y);    // Left
+        lst.add(l);
+        Vector2D r = new Vector2D(x+1.0, y);    // Right
+        lst.add(r);
+        Vector2D d = new Vector2D(x, y-1.0);    // Down
+        lst.add(d);
+        Vector2D u = new Vector2D(x, y+1.0);    // Up
+        lst.add(u);
+        Vector2D ur = new Vector2D(x+1.0, y+1.0); // Upper-right
+        lst.add(ur);
+        Vector2D ul = new Vector2D(x-1.0, y+1.0); // Upper-left
+        lst.add(ul);
+        Vector2D dl = new Vector2D(x-1.0, y-1.0); // Down-left
+        lst.add(dl);
+        Vector2D dr = new Vector2D(x+1.0, y-1.0); // Down-right
+        lst.add(dr);
+        // Filter to only include vectors within bounds
+        ArrayList<Vector2D> sol = new ArrayList<>();
+        for(Vector2D val : lst) {
+            if(GameUtils.isInBounds(val,in)) {
+                sol.add(val);
+            }
+        }
+
+        return sol;
     }
 
     public HashMap<Vector2D, CoverTile> getHiddenTiles() {
