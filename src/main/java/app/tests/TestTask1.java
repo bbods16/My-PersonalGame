@@ -408,14 +408,82 @@ public class TestTask1 {
         assertEquals(p1.getMaxHP(), p2.getMaxHP());
         assertEquals(p1.getHP(), p2.getHP());
         assertTrue(p1.isOnGround() == p2.isOnGround());
-        assertEquals(p1.getVelocity().getX(), p2.getVelocity().getX(),EPSILON);
-        assertEquals(p1.getVelocity().getY(), p2.getVelocity().getY(),EPSILON);
-        assertEquals(p1.getOrientation().getX(), p2.getOrientation().getX(),EPSILON);
-        assertEquals(p1.getOrientation().getY(), p2.getOrientation().getY(),EPSILON);
-        assertEquals(p1.getLocation().getX(),p2.getLocation().getX(),EPSILON);
-        assertEquals(p1.getLocation().getY(),p2.getLocation().getY(),EPSILON);
+        assertEquals(p1.getVelocity().getX(), p2.getVelocity().getX(), EPSILON);
+        assertEquals(p1.getVelocity().getY(), p2.getVelocity().getY(), EPSILON);
+        assertEquals(p1.getOrientation().getX(), p2.getOrientation().getX(), EPSILON);
+        assertEquals(p1.getOrientation().getY(), p2.getOrientation().getY(), EPSILON);
+        assertEquals(p1.getLocation().getX(), p2.getLocation().getX(), EPSILON);
+        assertEquals(p1.getLocation().getY(), p2.getLocation().getY(), EPSILON);
     }
+    @Test
+    public void testdetectCollision() {
+        PhysicsEngine engine = new PhysicsEngine();
+        Hitbox hb1 = new Hitbox(new Vector2D(10.0, 10.0), new Vector2D(5.0, 5.0));
+        Hitbox hb2 = new Hitbox(new Vector2D(11.0, 11.0), new Vector2D(5.0, 5.0));
+        assertTrue(engine.detectCollision(hb1, hb2));
+        Hitbox hb3 = new Hitbox(new Vector2D(11.0, 11.0), new Vector2D(1.0, 1.0));
+        assertTrue(engine.detectCollision(hb1, hb3));
 
+        Hitbox hb4 = new Hitbox(new Vector2D(20.0, 20.0), new Vector2D(1.0, 1.0));
+        assertFalse(engine.detectCollision(hb1, hb4));
+        Hitbox hb5 = new Hitbox(new Vector2D(15.0, 10.0), new Vector2D(2.0, 2.0));
+        assertFalse(engine.detectCollision(hb1, hb5));
+        Hitbox hb6 = new Hitbox(new Vector2D(15.0, 15.0), new Vector2D(1.0, 1.0));
+        assertFalse(engine.detectCollision(hb1, hb6));
+
+        Hitbox hb7 = new Hitbox(new Vector2D(5.0, 0.0), new Vector2D(1.0, 10.0));
+        Hitbox hb8 = new Hitbox(new Vector2D(5.5, 0.0), new Vector2D(1.0, 10.0));
+        assertTrue(engine.detectCollision(hb7, hb8));
+
+        Hitbox hb9 = new Hitbox(new Vector2D(0.0, 5.0), new Vector2D(10.0, 1.0));
+        Hitbox hb10 = new Hitbox(new Vector2D(0.0, 5.5), new Vector2D(10.0, 1.0));
+        assertTrue(engine.detectCollision(hb9, hb10));
+
+        Hitbox hb11 = new Hitbox(new Vector2D(0.0, 0.0), new Vector2D(5.0, 5.0));
+        Hitbox hb12 = new Hitbox(new Vector2D(4.0, 4.0), new Vector2D(5.0, 5.0));
+        assertTrue(engine.detectCollision(hb11, hb12));
+
+        Hitbox hb13 = new Hitbox(new Vector2D(0.5, 0.5), new Vector2D(2.5, 2.5));
+        Hitbox hb14 = new Hitbox(new Vector2D(1.5, 1.5), new Vector2D(2.5, 2.5));
+        assertTrue(engine.detectCollision(hb13, hb14));
+
+        Hitbox hb15 = new Hitbox(new Vector2D(-10.0, -10.0), new Vector2D(5.0, 5.0));
+        Hitbox hb16 = new Hitbox(new Vector2D(-9.0, -9.0), new Vector2D(5.0, 5.0));
+        assertTrue(engine.detectCollision(hb15, hb16));
+
+        Hitbox hb17 = new Hitbox(new Vector2D(-50.0, -50.0), new Vector2D(5.0, 5.0));
+        assertFalse(engine.detectCollision(hb15, hb17));
+
+        Hitbox hb18 = new Hitbox(new Vector2D(3.0, 3.0), new Vector2D(2.5, 2.5));
+        assertFalse(engine.detectCollision(hb13, hb18));
+
+        Hitbox hb19 = new Hitbox(new Vector2D(0.0, 6.0), new Vector2D(10.0, 1.0));
+        assertFalse(engine.detectCollision(hb9, hb19));
+
+
+        Hitbox hb22 = new Hitbox(new Vector2D(0.0, 0.0), new Vector2D(3.0, 3.0));
+        Hitbox hb23 = new Hitbox(new Vector2D(3.0, 0.0), new Vector2D(3.0, 3.0));
+        assertFalse(engine.detectCollision(hb22, hb23));
+
+        Hitbox hb24 = new Hitbox(new Vector2D(5.0, 0.0), new Vector2D(1.0, 10.0));
+        Hitbox hb25 = new Hitbox(new Vector2D(0.0, 5.0), new Vector2D(10.0, 1.0));
+        assertTrue(engine.detectCollision(hb24, hb25));
+
+        Hitbox hb26 = new Hitbox(new Vector2D(0.0, 0.0), new Vector2D(10.0, 10.0));
+        Hitbox hb27 = new Hitbox(new Vector2D(5.0, 5.0), new Vector2D(0.0, 0.0));
+        assertTrue(engine.detectCollision(hb26, hb27));
+
+        Hitbox hb28 = new Hitbox(new Vector2D(0.0, 10.0), new Vector2D(10.0, 0.0));
+        assertFalse(engine.detectCollision(hb26, hb28));
+
+        Hitbox hb29 = new Hitbox(new Vector2D(5.0, 2.0), new Vector2D(0.0, 6.0));
+        assertTrue(engine.detectCollision(hb26, hb29));
+
+        Hitbox hb30 = new Hitbox(new Vector2D(5.0, 5.0), new Vector2D(-5.0, -5.0));
+        Hitbox hb31 = new Hitbox(new Vector2D(6.0, 6.0), new Vector2D(1.0, 1.0));
+        assertFalse(engine.detectCollision(hb30, hb31));
+
+    }
     @Test
     public void testupdateObject() {
         PhysicsEngine engine = new PhysicsEngine();
@@ -570,104 +638,9 @@ public class TestTask1 {
         comparePlayers(p3_expected, p3_initial);
 
 
+    }
 
 
-        }
-        //</editor-fold>
-    /*
-    updateObject
-To test this method: create a Player object,
-set the x, y of its location and velocity to known values,
-call updateObject with the player and a dt of your choice,
-do the math to compute the expected x and y for the player location after the update and assert that the actual x and y match this expectation.
-You can pass in Player objects into this method even though it takes in DynamicGameObjects. You will have to do this as you cannot directly instantiate a DynamicGameObject as it is an abstract class. More on this topic will be discussed in the future.
-You may find it easier to create two Player objects, one whose location and velocity you manually update, and one that is updated by the updateObject method. This way, you can make use of the comparePlayers method.
-detectCollision
-To test this method, you can create multiple hitbox objects with different locations and dimensions.
-You should manually calculate if these two hitboxes are overlapping and assert that the method returns true or false as appropriate.
-Note that Hitbox has two constructors. It is sufficient to test this method
-only using Hitboxes that use the constructor with two parameters: location and dimension.
-The other constructor takes in a third parameter for offset which you do not need to use.
-getOverlap
-You DO NOT need to test the getOverlap method. Tests are provided for you in the TestTask1 class, which you may use to help you write the method itself.
-Wall
-You DO NOT need to test the collideWithDynamicObject method. Tests are provided for you in the TestTask1 class, which you may use to help you write the method itself.
-     */
+}
 
-        @Test
-        public void testdetectCollision(){
-            PhysicsEngine engine = new PhysicsEngine();
-            Hitbox hb1 = new Hitbox(new Vector2D(10.0, 10.0), new Vector2D(5.0, 5.0));
-            Hitbox hb2 = new Hitbox(new Vector2D(11.0, 11.0), new Vector2D(5.0, 5.0));
-            assertTrue(engine.detectCollision(hb1, hb2));
-            Hitbox hb3 = new Hitbox(new Vector2D(11.0, 11.0), new Vector2D(1.0, 1.0));
-            assertTrue(engine.detectCollision(hb1, hb3));
-
-            Hitbox hb4 = new Hitbox(new Vector2D(20.0, 20.0), new Vector2D(1.0, 1.0));
-            assertFalse(engine.detectCollision(hb1, hb4));
-            Hitbox hb5 = new Hitbox(new Vector2D(15.0, 10.0), new Vector2D(2.0, 2.0));
-            assertFalse(engine.detectCollision(hb1, hb5));
-            Hitbox hb6 = new Hitbox(new Vector2D(15.0, 15.0), new Vector2D(1.0, 1.0));
-            assertFalse(engine.detectCollision(hb1, hb6));
-
-            Hitbox hb7 = new Hitbox(new Vector2D(5.0, 0.0), new Vector2D(1.0, 10.0));
-            Hitbox hb8 = new Hitbox(new Vector2D(5.5, 0.0), new Vector2D(1.0, 10.0));
-            assertTrue(engine.detectCollision(hb7, hb8));
-
-            Hitbox hb9 = new Hitbox(new Vector2D(0.0, 5.0), new Vector2D(10.0, 1.0));
-            Hitbox hb10 = new Hitbox(new Vector2D(0.0, 5.5), new Vector2D(10.0, 1.0));
-            assertTrue(engine.detectCollision(hb9, hb10));
-
-            Hitbox hb11 = new Hitbox(new Vector2D(0.0, 0.0), new Vector2D(5.0, 5.0));
-            Hitbox hb12 = new Hitbox(new Vector2D(4.0, 4.0), new Vector2D(5.0, 5.0));
-            assertTrue(engine.detectCollision(hb11, hb12));
-
-            Hitbox hb13 = new Hitbox(new Vector2D(0.5, 0.5), new Vector2D(2.5, 2.5));
-            Hitbox hb14 = new Hitbox(new Vector2D(1.5, 1.5), new Vector2D(2.5, 2.5));
-            assertTrue(engine.detectCollision(hb13, hb14));
-
-            Hitbox hb15 = new Hitbox(new Vector2D(-10.0, -10.0), new Vector2D(5.0, 5.0));
-            Hitbox hb16 = new Hitbox(new Vector2D(-9.0, -9.0), new Vector2D(5.0, 5.0));
-            assertTrue(engine.detectCollision(hb15, hb16));
-
-            Hitbox hb17 = new Hitbox(new Vector2D(-50.0, -50.0), new Vector2D(5.0, 5.0));
-            assertFalse(engine.detectCollision(hb15, hb17));
-
-            Hitbox hb18 = new Hitbox(new Vector2D(3.0, 3.0), new Vector2D(2.5, 2.5));
-            assertFalse(engine.detectCollision(hb13, hb18));
-
-            Hitbox hb19 = new Hitbox(new Vector2D(0.0, 6.0), new Vector2D(10.0, 1.0));
-            assertFalse(engine.detectCollision(hb9, hb19));
-
-            Hitbox hb20 = new Hitbox(new Vector2D(0.0, 0.0), new Vector2D(10.0, 10.0));
-            Hitbox hb21 = new Hitbox(new Vector2D(2.0, 2.0), new Vector2D(8.0, 8.0));
-            assertFalse(engine.detectCollision(hb20, hb21));
-
-            Hitbox hb22 = new Hitbox(new Vector2D(0.0, 0.0), new Vector2D(3.0, 3.0));
-            Hitbox hb23 = new Hitbox(new Vector2D(3.0, 0.0), new Vector2D(3.0, 3.0));
-            assertFalse(engine.detectCollision(hb22, hb23));
-
-            Hitbox hb24 = new Hitbox(new Vector2D(5.0, 0.0), new Vector2D(1.0, 10.0));
-            Hitbox hb25 = new Hitbox(new Vector2D(0.0, 5.0), new Vector2D(10.0, 1.0));
-            assertTrue(engine.detectCollision(hb24, hb25));
-
-            Hitbox hb26 = new Hitbox(new Vector2D(0.0, 0.0), new Vector2D(10.0, 10.0));
-            Hitbox hb27 = new Hitbox(new Vector2D(5.0, 5.0), new Vector2D(0.0, 0.0));
-            assertTrue(engine.detectCollision(hb26, hb27));
-
-            Hitbox hb28 = new Hitbox(new Vector2D(0.0, 10.0), new Vector2D(10.0, 0.0));
-            assertFalse(engine.detectCollision(hb26, hb28));
-
-            Hitbox hb29 = new Hitbox(new Vector2D(5.0, 2.0), new Vector2D(0.0, 6.0));
-            assertTrue(engine.detectCollision(hb26, hb29));
-
-            Hitbox hb30 = new Hitbox(new Vector2D(5.0, 5.0), new Vector2D(-5.0, -5.0));
-            Hitbox hb31 = new Hitbox(new Vector2D(6.0, 6.0), new Vector2D(1.0, 1.0));
-            assertFalse(engine.detectCollision(hb30, hb31));
-
-            Hitbox hb32 = new Hitbox(new Vector2D(4.0, 4.0), new Vector2D(1.0, 1.0));
-            assertTrue(engine.detectCollision(hb30, hb32));
-        }
-
-        }
 

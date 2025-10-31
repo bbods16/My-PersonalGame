@@ -8,6 +8,8 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map.Entry;
 
+import app.gameengine.Level;
+import app.gameengine.model.datastructures.LinkedListNode;
 import org.junit.Test;
 
 import app.gameengine.model.gameobjects.Player;
@@ -29,4 +31,26 @@ public class TestUtils {
         assertEquals(p1.getLocation().getX(),p2.getLocation().getX(),EPSILON);
         assertEquals(p1.getLocation().getY(),p2.getLocation().getY(),EPSILON);
     }
+    public static void compareListsOfLevels(LinkedListNode<Level> list1, LinkedListNode<Level> list2) {
+        LinkedListNode<Level> runner1 = list1;
+        LinkedListNode<Level> runner2 = list2;
+
+        // Iterate through both lists simultaneously
+        while (runner1 != null && runner2 != null) {
+            // Assert that the names of the levels at the current position are the same
+            assertEquals(
+                    runner1.getValue().getName(),
+                    runner2.getValue().getName(),
+                    "Lists differ at level: " + runner1.getValue().getName()
+            );
+
+            // Move to the next nodes
+            runner1 = runner1.getNext();
+            runner2 = runner2.getNext();
+        }
+
+        // After the loop, both runners should be null.
+        // If one is not null, it means one list was longer than the other.
+    }
 }
+

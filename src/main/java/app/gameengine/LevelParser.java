@@ -15,6 +15,7 @@ import app.gameengine.model.gameobjects.StaticGameObject;
 import app.games.commonobjects.Goal;
 import app.games.commonobjects.InfoNode;
 import app.games.commonobjects.Wall;
+import app.games.mario.*;
 import app.games.topdownobjects.Demon;
 import app.games.topdownobjects.TopDownLevel;
 import app.games.topdownobjects.Tower;
@@ -47,29 +48,56 @@ public class LevelParser {
                 return null;
             }
                 String[] lev = lines.get(0).split(",");
-                Level level = new TopDownLevel(game, Integer.parseInt(lev[2]), Integer.parseInt(lev[3]), lev[1]);
-                String[] playerstart = lines.get(1).split(",");
-                level.setPlayerStartLocation(Double.parseDouble(playerstart[1]),Double.parseDouble(playerstart[2]));
-                ArrayList<String> back = new ArrayList<>(Arrays.asList(lines.get(2).split(",")));
-                level.setBackground(readBackground(back));
-                for(int x = 0; x<lines.size();x++){
-                    ArrayList<String> lst = new ArrayList<>(Arrays.asList(lines.get(x).split(",")));
-                    if(lst.get(0).equals("DynamicGameObject")){
-                        DynamicGameObject nex = readDynamicObject(game,level,lst);
-                        if(nex!=null) {
-                            level.getDynamicObjects().add(nex);
-                        }
-                    }
-                    else if(lst.get(0).equals("StaticGameObject")){
-                        StaticGameObject nex = readStaticObject(game,level,lst);
-                        if(nex!=null) {
-                            level.getStaticObjects().add(nex);
+                if(lev[0].equals("TopDownLevel")) {
+                    Level level = new TopDownLevel(game, Integer.parseInt(lev[2]), Integer.parseInt(lev[3]), lev[1]);
+                    String[] playerstart = lines.get(1).split(",");
+                    level.setPlayerStartLocation(Double.parseDouble(playerstart[1]), Double.parseDouble(playerstart[2]));
+                    ArrayList<String> back = new ArrayList<>(Arrays.asList(lines.get(2).split(",")));
+                    level.setBackground(readBackground(back));
+                    for (int x = 0; x < lines.size(); x++) {
+                        ArrayList<String> lst = new ArrayList<>(Arrays.asList(lines.get(x).split(",")));
+                        if (lst.get(0).equals("DynamicGameObject")) {
+                            DynamicGameObject nex = readDynamicObject(game, level, lst);
+                            if (nex != null) {
+                                level.getDynamicObjects().add(nex);
+                            }
+                        } else if (lst.get(0).equals("StaticGameObject")) {
+                            StaticGameObject nex = readStaticObject(game, level, lst);
+                            if (nex != null) {
+                                level.getStaticObjects().add(nex);
+                            }
+
                         }
 
                     }
-
+                    return level;
                 }
-                return level;
+                if(lev[0].equals("MarioLevel")) {
+                    Level level = new MarioLevel(game, Integer.parseInt(lev[2]), Integer.parseInt(lev[3]), lev[1]);
+                    String[] playerstart = lines.get(1).split(",");
+                    level.setPlayerStartLocation(Double.parseDouble(playerstart[1]), Double.parseDouble(playerstart[2]));
+                    ArrayList<String> back = new ArrayList<>(Arrays.asList(lines.get(2).split(",")));
+                    level.setBackground(readBackground(back));
+                    for (int x = 0; x < lines.size(); x++) {
+                        ArrayList<String> lst = new ArrayList<>(Arrays.asList(lines.get(x).split(",")));
+                        if (lst.get(0).equals("DynamicGameObject")) {
+                            DynamicGameObject nex = readDynamicObject(game, level, lst);
+                            if (nex != null) {
+                                level.getDynamicObjects().add(nex);
+                            }
+                        } else if (lst.get(0).equals("StaticGameObject")) {
+                            StaticGameObject nex = readStaticObject(game, level, lst);
+                            if (nex != null) {
+                                level.getStaticObjects().add(nex);
+                            }
+
+                        }
+
+                    }
+                    return level;
+                }
+                return null;
+
 
 
 
@@ -129,6 +157,10 @@ public class LevelParser {
                 return new Demon(x, y, Integer.parseInt(split.get(4)), Integer.parseInt(split.get(5)));
             case "Tower":
                 return new Tower(x, y);
+            case "Goomba":
+                return new Goomba(x,y);
+            case "Koopa":
+                return new Koopa(x,y);
             default:
                 String line = String.join(",", split);
                 System.out.println("** Dynamic object for line \"" + line + "\" could not be read **");
@@ -160,10 +192,27 @@ public class LevelParser {
                 return new Goal(x, y, game);
             case "InfoNode":
                 return new InfoNode(x, y, split.get(4));
+            case "Block":
+                return new Block(x,y);
+            case "Bricks":
+                return new Block(x,y,"Bricks");
+            case "Ground":
+                return new Block(x,y,"Ground");
+            case "PipeStem":
+                return new PipeStem(x,y);
+            case "PipeEnd":
+                return new PipeEnd(x,y);
+            case "HiddenBlock":
+                return new HiddenBlock(x,y);
+            case "QuestionBlock":
+                return new QuestionBlock(x,y);
+            case "Flag":
+                return new Flag(x,y,game);
             default:
                 String line = String.join(",", split);
                 System.out.println("** Static object for line \"" + line + "\" could not be read **");
                 return null;
+
         }
     }
 

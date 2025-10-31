@@ -6,6 +6,8 @@ import app.display.common.Background;
 import app.gameengine.Game;
 import app.gameengine.Level;
 import app.gameengine.model.physics.PhysicsEngine;
+import app.gameengine.model.physics.Vector2D;
+import app.gameengine.utils.Randomizer;
 import app.gameengine.utils.Timer;
 
 /**
@@ -96,8 +98,44 @@ public class SnakeLevel extends Level {
      * static objects.
      */
     public void spawnFood() {
+        int width = this.getWidth();
+        int height = this.getHeight();
+        Vector2D foodLocation = new Vector2D(width,height);
+        boolean validLocation = false;
 
+        while (!validLocation) {
+            foodLocation = Randomizer.randomIntVector2D(foodLocation);
+            validLocation = true;
+
+            if (foodLocation.equals(this.getPlayer().getLocation())) {
+                validLocation = false;
+                continue;
+            }
+
+            for (SnakeBody body : this.tail) {
+                if (foodLocation.equals(body.getLocation())) {
+                    validLocation = false;
+                    break;
+                }
+            }
+
+            if (!validLocation) continue;
+
+            for (SnakeFood existingFood : this.food) {
+                if (foodLocation.equals(existingFood.getLocation())) {
+                    validLocation = false;
+                    break;
+                }
+            }
+
+            if (validLocation) {
+                SnakeFood newFood = new SnakeFood(foodLocation.getX(),foodLocation.getY(),this);
+                this.staticObjects.add(newFood);
+                this.food.add(newFood);
+            }
+        }
     }
+
 
     /**
      * Increase the length of the snake by creating new body segments. The amount
@@ -108,7 +146,36 @@ public class SnakeLevel extends Level {
      * well as its list of static objects.
      */
     public void lengthenSnake() {
+        for (int i = 0; i < this.lengthIncrease; i++) {
+            Vector2D newBodyLocation;
 
+            // If tail is empty, position behind the head
+            if (this.tail.isEmpty()) {
+                Vector2D headLocation = this.getPlayer().getLocation();
+                Vector2D headOrientation = this.getPlayer().getOrientation();
+
+                // Position behind head (opposite direction of orientation)
+                newBodyLocation = new Vector2D(
+                        headLocation.getX() - headOrientation.getX(),
+                        headLocation.getY() - headOrientation.getY()
+                );
+            } else {
+                // Position at the same location as the first element in tail
+                newBodyLocation = new Vector2D(
+                        this.tail.get(0).getLocation().getX(),
+                        this.tail.get(0).getLocation().getY()
+                );
+            }
+
+            // Create new SnakeBody at the calculated position
+            SnakeBody newBody = new SnakeBody(newBodyLocation.getX(), newBodyLocation.getY());
+
+            // Add to front of tail ArrayList (prepend)
+            this.tail.add(0, newBody);
+
+            // Add to level's StaticGameObjects
+            this.staticObjects.add(newBody);
+        }
     }
 
     /**
@@ -116,7 +183,38 @@ public class SnakeLevel extends Level {
      * stack behind the head of the snake.
      */
     public void spawnSnake() {
+        int tailLength = this.startingLength - 1;
 
+        for (int i = 0; i < tailLength; i++) {
+            Vector2D newBodyLocation;
+
+            // If tail is empty, position behind the head
+            if (this.tail.isEmpty()) {
+                Vector2D headLocation = this.getPlayer().getLocation();
+                Vector2D headOrientation = this.getPlayer().getOrientation();
+
+                // Position behind head (opposite direction of orientation)
+                newBodyLocation = new Vector2D(
+                        headLocation.getX() - headOrientation.getX(),
+                        headLocation.getY() - headOrientation.getY()
+                );
+            } else {
+                // Position at the same location as the first element in tail
+                newBodyLocation = new Vector2D(
+                        this.tail.get(0).getLocation().getX(),
+                        this.tail.get(0).getLocation().getY()
+                );
+            }
+
+            // Create new SnakeBody at the calculated position
+            SnakeBody newBody = new SnakeBody(newBodyLocation.getX(), newBodyLocation.getY());
+
+            // Add to front of tail ArrayList (prepend)
+            this.tail.add(0, newBody);
+
+            // Add to level's StaticGameObjects
+            this.staticObjects.add(newBody);
+        }
     }
 
     /**

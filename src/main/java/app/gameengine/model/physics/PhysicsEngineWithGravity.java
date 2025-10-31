@@ -14,11 +14,11 @@ import javafx.util.Pair;
  * additional downward (+y) acceleration at each update. It also uses a
  * different processing strategy to ensure that collisions are handled
  * optimally.
- * 
+ *
  * @see PhysicsEngine
  */
 public class PhysicsEngineWithGravity extends PhysicsEngine {
-
+    double gravity;
     private static double DEFAULT_GRAVITY = 40;
 
     public PhysicsEngineWithGravity() {
@@ -27,6 +27,90 @@ public class PhysicsEngineWithGravity extends PhysicsEngine {
 
     public PhysicsEngineWithGravity(double gravity) {
         super();
+        this.gravity = gravity;
+    }
+
+    public double getGravity() {
+        return gravity;
+    }
+
+    public void setGravity(double gravity) {
+        this.gravity = gravity;
+    }
+    public static double getY_Velo_final(DynamicGameObject object, double gravity){
+        //V_f^2 = v_0^2 +2ah
+        if(!object.isOnGround()) {
+            double h = object.getLocation().getY();
+            double a = gravity;
+            double val = 2.0 * a * h;
+            double velo = Math.sqrt(val);
+            return velo;
+        }
+        return 0.0;
+    }
+
+    public static double calcTime(DynamicGameObject object,double gravity){
+        if(!object.isOnGround()){
+            /*
+             velocity
+             --------   == change in time
+             gravity
+              */
+            double h = object.getLocation().getY();
+            double t_2 = h/(0.5 * gravity);
+            double t = Math.sqrt(t_2);
+
+            return t;
+
+
+
+
+
+
+        }
+
+
+        return 0.0;
+    }
+    @Override
+    public void updateObject(double dt, DynamicGameObject object){
+
+        if(!object.isPlayer() && !object.isOnGround()){
+             double y_velo = object.getVelocity().getY();
+             /*
+             velocity
+             --------   == change in time
+             gravity
+              */
+            double deltaV = this.gravity * dt;
+            object.setVelocity(
+                    object.getVelocity().getX(),
+                    object.getVelocity().getY() + deltaV
+            );
+            super.updateObject(dt, object);
+
+
+
+
+        }
+
+        //apply gravity to the passed in object, according to the time passed
+
+
+        //isOnGround method to determine if so, for the DynamicGameObject
+
+
+        //add the change in velocity from gravity to the DynamicGameObject's y-velocity
+        // note that change in
+        // velocity is equal to [acceleration from] gravity times the change in time)
+        // (note also that the positive y direction is down)
+
+
+        //after applying gravity call the super method from physics engine
+        // if the object is a player DO NOT APPLY gravity
+
+
+
     }
 
     @Override
